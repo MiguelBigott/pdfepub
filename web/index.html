@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PdfEpub</title>
 <link rel="icon" href="logo.svg">
+<script src="tema.js"></script>
 <link rel="stylesheet" href="app.css">
 </head>
 <body class="cargando">
@@ -14,13 +15,16 @@
 <div class="redim redim-arriba-der" data-borde="arriba-der"></div>
 
 <header class="barra" id="barra">
-  <span class="barra-espacio"></span>
-  <div class="marca"><img class="marca-logo" src="logo.svg" alt=""><span class="marca-texto">pdfepub</span></div>
-  <div class="controles-caja">
+  <div class="marca">PdfEpub</div>
+  <div class="barra-der">
+    <button class="boton-icono boton-tema" id="btn-tema" type="button">
+      <svg class="luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M21.5 12h-2M4.5 12h-2M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4M18.7 18.7l-1.4-1.4M6.7 6.7L5.3 5.3"/></svg>
+    </button>
     <div class="controles" id="controles" hidden>
-      <button type="button" id="btn-min" aria-label="Minimizar" data-t-aria="minimizar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
-      <button type="button" id="btn-max" aria-label="Maximizar" data-t-aria="maximizar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11"/></svg></button>
-      <button type="button" id="btn-cerrar" class="cerrar" aria-label="Cerrar" data-t-aria="cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+      <button type="button" id="btn-min" class="minimizar" title="Minimizar" aria-label="Minimizar" data-t-title="minimizar" data-t-aria="minimizar"><span class="luz"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 6h6"/></svg></span></button>
+      <button type="button" id="btn-max" class="ampliar" title="Maximizar" aria-label="Maximizar" data-t-title="maximizar" data-t-aria="maximizar"><span class="luz"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="ampliar-abrir" d="M3.2 7.1V3.2h3.9zM8.8 4.9v3.9H4.9z"/><path class="ampliar-cerrar" d="M6.6 2.6v2.8h2.8zM5.4 9.4V6.6H2.6z"/></svg></span></button>
+      <button type="button" id="btn-cerrar" class="cerrar" title="Cerrar" aria-label="Cerrar" data-t-title="cerrar" data-t-aria="cerrar"><span class="luz"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 3.6l4.8 4.8M8.4 3.6L3.6 8.4"/></svg></span></button>
     </div>
   </div>
 </header>
@@ -45,7 +49,7 @@
   <div class="editor" id="editor" hidden>
     <aside class="lateral">
       <div class="archivo">
-        <h1 class="ruta" data-t="libro">libro</h1>
+        <h1 class="etiqueta" data-t="libro">Libro</h1>
         <p class="archivo-nombre" id="archivo-nombre"></p>
         <p class="archivo-detalle" id="archivo-detalle"></p>
         <button class="enlace" id="btn-otro" type="button" data-t="abrirOtro">abrir otro pdf</button>
@@ -91,11 +95,11 @@
     <main class="principal">
       <!-- 01 Datos del libro -->
       <section class="vista" id="v-datos" hidden>
-        <div class="vista-cabecera"><h2 class="ruta" data-t="secDatos">datos del libro</h2><p class="vista-ayuda" data-t="ayudaDatos">Así aparece el libro en tu lector y en tu biblioteca.</p></div>
+        <div class="vista-cabecera"><h2 class="titulo" data-t="secDatos">datos del libro</h2><p class="vista-ayuda" data-t="ayudaDatos">Así aparece el libro en tu lector y en tu biblioteca.</p></div>
         <form class="formulario" id="form-datos" autocomplete="off">
           <label class="ancho"><span data-t="campoTitulo">título</span><input name="titulo" required maxlength="300"></label>
           <label class="ancho"><span data-t="campoAutor">autor</span><input name="autor" maxlength="300"><small data-t="ayudaAutor">Si son varios, sepáralos con punto y coma.</small></label>
-          <label><span data-t="campoIdioma">idioma</span><select name="idioma" id="sel-idioma"></select></label>
+          <label><span data-t="campoIdioma">Idioma</span><span class="selector"><select name="idioma" id="sel-idioma" aria-label="Idioma" data-t-aria="campoIdioma"></select></span></label>
           <label><span data-t="campoFecha">fecha</span><input name="fecha" maxlength="10" placeholder="2026-10-20"><small data-t="ayudaFecha">Año, o año-mes-día.</small></label>
           <label><span data-t="campoEditorial">editorial</span><input name="editorial" maxlength="200"></label>
           <label><span data-t="campoIsbn">isbn</span><input name="isbn" maxlength="20" inputmode="numeric"></label>
@@ -108,7 +112,7 @@
 
       <!-- 02 Portada -->
       <section class="vista" id="v-portada" hidden>
-        <div class="vista-cabecera"><h2 class="ruta" data-t="secPortada">portada</h2><p class="vista-ayuda" data-t="ayudaPortada">Arrastra la imagen para encuadrarla.</p></div>
+        <div class="vista-cabecera"><h2 class="titulo" data-t="secPortada">portada</h2><p class="vista-ayuda" data-t="ayudaPortada">Arrastra la imagen para encuadrarla.</p></div>
         <div class="portada">
           <div class="portada-lienzo" id="portada-caja"><canvas id="lienzo" width="1600" height="2560"></canvas></div>
           <div class="portada-controles">
@@ -172,7 +176,7 @@
 
       <!-- 03 Capítulos -->
       <section class="vista" id="v-capitulos" hidden>
-        <div class="vista-cabecera"><h2 class="ruta" data-t="secCapitulos">capítulos</h2><p class="vista-ayuda" id="ayuda-capitulos"></p></div>
+        <div class="vista-cabecera"><h2 class="titulo" data-t="secCapitulos">capítulos</h2><p class="vista-ayuda" id="ayuda-capitulos"></p></div>
         <div class="cap-herramientas">
           <span id="cap-seleccion" class="tenue" data-t="seleccionaParrafo">Selecciona un párrafo en la vista previa.</span>
           <button class="btn" id="btn-dividir" type="button" data-t="dividirAntes" disabled>dividir antes del párrafo elegido</button>

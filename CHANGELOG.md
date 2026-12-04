@@ -3,6 +3,13 @@
 Todas las versiones siguen [Versionado Semántico](https://semver.org/lang/es/). Cada una tiene su
 etiqueta `vX.Y.Z` y su página en [Releases](../../releases).
 
+## [1.2.0] - 2026-12-04
+
+### Cambiado
+- Skin «Vitrina», al estilo Apple y hermano de los de Codex, ClipVault y PngWebp: modo oscuro (predeterminado) y claro con revelado circular desde el botón de sol o luna, barra lateral gris con la sección elegida en azul, el editor en una losa con títulos grandes, conversión como control segmentado, menú de idioma como los de macOS, campos rellenos, botones en píldora, hojas de progreso y contraseña como en iOS, barras de desplazamiento finas y semáforo a la derecha. El azul es el único color de acción.
+- La vista previa de capítulos muestra el PDF y el EPUB como dos hojas separadas, sin la cinta.
+- Textos con mayúscula inicial, y PDF, EPUB e ISBN en mayúsculas.
+
 ## [1.1.2] - 2026-10-23
 
 ### Corregido

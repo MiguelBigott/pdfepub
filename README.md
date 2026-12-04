@@ -6,7 +6,7 @@
 
 > Convierte libros **PDF a EPUB** en tu PC: rearma los párrafos, los títulos y los capítulos, y te deja diseñar la portada y completar los datos del libro antes de crearlo.
 
-[![Versión](https://img.shields.io/badge/versión-v1.1.2-8a6fd1)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/versión-v1.2.0-8a6fd1)](CHANGELOG.md)
 [![Go](https://img.shields.io/badge/Go-1.27+-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![Windows](https://img.shields.io/badge/Windows-10%20·%2011-0078D4)](#-instalación)
 [![Licencia](https://img.shields.io/badge/licencia-MIT-3f9d6e)](LICENSE)
@@ -53,7 +53,7 @@ Los PDF escaneados no traen texto: PdfEpub los ofrece como páginas fijas (no ha
 | Aplicación | [Go](https://go.dev): servidor local con la biblioteca estándar; rearma el texto y escribe el EPUB |
 | Lectura del PDF | [pdf.js](https://mozilla.github.io/pdf.js/) 6.4 de Mozilla, dentro de la interfaz, con los scripts de los PDF desactivados |
 | Ventana | [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) con [go-webview2](https://github.com/jchv/go-webview2) |
-| Interfaz | HTML, CSS y JavaScript embebidos (`go:embed`), skin «Pliego» con Inter y Space Mono |
+| Interfaz | HTML, CSS y JavaScript embebidos (`go:embed`), skin «Vitrina» con Inter (Space Mono, Cormorant y Playfair quedan para las portadas) |
 | Instalador | [NSIS](https://nsis.sourceforge.io) |
 
 ## 📦 Instalación

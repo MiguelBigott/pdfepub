@@ -193,6 +193,7 @@ function cargarDatos(meta) {
     return op;
   }));
   sel.value = idiomas.includes(meta.idioma) ? meta.idioma : "es";
+  actualizarSelector(sel);
 }
 
 function datosFormulario() {
@@ -800,6 +801,7 @@ function instalarEventos() {
       const estado = await window.caMaximizada();
       document.body.classList.toggle("maximizada", estado);
       $("#btn-max").setAttribute("aria-label", t(estado ? "restaurar" : "maximizar"));
+      $("#btn-max").title = t(estado ? "restaurar" : "maximizar");
     };
     barra.addEventListener("dblclick", (e) => { if (!e.target.closest(interactivo)) window.caMaximizar(); });
     $("#btn-min").addEventListener("click", () => window.caMinimizar());
@@ -807,11 +809,210 @@ function instalarEventos() {
     $("#btn-cerrar").addEventListener("click", () => window.caCerrar());
     for (const borde of $$("[data-borde]")) borde.addEventListener("mousedown", () => window.caRedimensionar(borde.dataset.borde));
     max();
+    // Como en macOS: con la ventana en segundo plano, el semáforo se pone gris.
+    const actualizarActiva = () => document.body.classList.toggle("inactiva", !document.hasFocus());
+    window.addEventListener("focus", actualizarActiva);
+    window.addEventListener("blur", actualizarActiva);
+    actualizarActiva();
   }
 }
 
+function nodo(etiqueta, props = {}, ...hijos) {
+  const n = document.createElement(etiqueta);
+  for (const [k, v] of Object.entries(props)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const h of hijos.flat()) if (h !== null && h !== undefined && h !== false) n.append(h);
+  return n;
+}
+
+/* ---------------- Selector al estilo macOS ----------------
+   La lista que despliega un <select> la dibuja Windows. El <select> queda en la página (guarda
+   el valor y avisa con «change»), pero se ve un botón propio que abre un menú como los de macOS,
+   con ✓ en la opción elegida. Teclado: flechas, Enter, Espacio, Escape, Inicio y Fin. */
+
+let selectorAbierto = null; // { select, boton, lista, activo }
+
+function mejorarSelector(select) {
+  const caja = select.closest(".selector");
+  caja.classList.add("mejorado");
+  select.tabIndex = -1;
+  select.setAttribute("aria-hidden", "true");
+  const boton = nodo("button", { type: "button", class: "selector-boton", "aria-haspopup": "listbox", "aria-expanded": "false" },
+    nodo("span", { class: "selector-texto" }),
+    nodo("span", { class: "selector-flechas", "aria-hidden": "true" }));
+  boton.addEventListener("click", () => (selectorAbierto?.select === select ? cerrarSelector(true) : abrirSelector(select, boton)));
+  boton.addEventListener("keydown", (ev) => {
+    if (["ArrowDown", "ArrowUp", "Enter", " "].includes(ev.key) && !selectorAbierto) { ev.preventDefault(); abrirSelector(select, boton); }
+  });
+  caja.append(boton);
+  select._boton = boton;
+  select.addEventListener("change", () => actualizarSelector(select));
+  actualizarSelector(select);
+}
+
+function actualizarSelector(select) {
+  const b = select._boton;
+  if (!b) return;
+  const texto = select.selectedOptions[0]?.textContent || "";
+  b.querySelector(".selector-texto").textContent = texto;
+  b.setAttribute("aria-label", `${select.getAttribute("aria-label") || ""}: ${texto}`);
+}
+const actualizarSelectores = () => $$(".selector.mejorado select").forEach(actualizarSelector);
+
+function abrirSelector(select, boton) {
+  cerrarSelector(false);
+  const lista = nodo("div", { class: "lista-selector", role: "listbox", "aria-label": select.getAttribute("aria-label") || "" },
+    [...select.options].map((o, i) => nodo("button", {
+      type: "button", role: "option", class: "opcion" + (o.selected ? " elegida" : ""), "aria-selected": String(o.selected), tabindex: "-1",
+      onclick: () => elegirOpcion(i), onmousemove: () => marcarOpcion(i),
+    }, nodo("span", { class: "marca-opcion", "aria-hidden": "true" }), nodo("span", { text: o.textContent }))));
+  document.body.append(lista);
+  // Debajo del botón, alineada a su derecha; si no cabe abajo, se abre hacia arriba.
+  const r = boton.getBoundingClientRect();
+  lista.style.minWidth = `${Math.round(r.width)}px`;
+  const ancho = lista.offsetWidth, alto = lista.offsetHeight;
+  lista.style.left = `${Math.round(Math.max(8, Math.min(r.right - ancho, innerWidth - ancho - 8)))}px`;
+  lista.style.top = `${Math.round(r.bottom + 6 + alto > innerHeight - 8 ? r.top - alto - 6 : r.bottom + 6)}px`;
+  boton.setAttribute("aria-expanded", "true");
+  boton.classList.add("abierto");
+  selectorAbierto = { select, boton, lista, activo: -1 };
+  marcarOpcion(Math.max(0, select.selectedIndex));
+}
+
+function marcarOpcion(i) {
+  if (!selectorAbierto) return;
+  const opciones = selectorAbierto.lista.querySelectorAll(".opcion");
+  opciones.forEach((o, j) => o.classList.toggle("activa", j === i));
+  selectorAbierto.activo = i;
+  opciones[i]?.focus({ preventScroll: true });
+}
+
+function elegirOpcion(i) {
+  const { select } = selectorAbierto;
+  cerrarSelector(true);
+  if (select.selectedIndex !== i) {
+    select.selectedIndex = i;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+}
+
+function cerrarSelector(devolverFoco) {
+  if (!selectorAbierto) return;
+  const { boton, lista } = selectorAbierto;
+  selectorAbierto = null;
+  lista.remove();
+  boton.setAttribute("aria-expanded", "false");
+  boton.classList.remove("abierto");
+  if (devolverFoco) boton.focus();
+}
+
+document.addEventListener("keydown", (ev) => {
+  if (!selectorAbierto) return;
+  const n = selectorAbierto.select.options.length;
+  const i = selectorAbierto.activo;
+  const teclas = {
+    ArrowDown: () => marcarOpcion((i + 1) % n),
+    ArrowUp: () => marcarOpcion((i - 1 + n) % n),
+    Home: () => marcarOpcion(0),
+    End: () => marcarOpcion(n - 1),
+    Enter: () => elegirOpcion(i),
+    " ": () => elegirOpcion(i),
+    Escape: () => cerrarSelector(true),
+    Tab: () => cerrarSelector(false),
+  };
+  if (teclas[ev.key]) {
+    if (ev.key !== "Tab") ev.preventDefault();
+    ev.stopImmediatePropagation();
+    teclas[ev.key]();
+  }
+}, true);
+document.addEventListener("mousedown", (ev) => {
+  if (selectorAbierto && !ev.target.closest?.(".lista-selector, .selector-boton")) cerrarSelector(false);
+}, true);
+addEventListener("resize", () => cerrarSelector(false));
+addEventListener("blur", () => cerrarSelector(false));
+document.addEventListener("scroll", (ev) => { if (!ev.target.closest?.(".lista-selector")) cerrarSelector(false); }, true);
+
+$$(".selector select").forEach(mejorarSelector);
+
+/* ---------------- Barras de desplazamiento al estilo macOS ----------------
+   Se ven mientras algo se desplaza o con el mouse junto a su borde derecho. */
+
+const DESPLAZABLES = ".lateral, .formulario, .portada-controles, .cap-lista-caja, .paginas-previa, .lista-selector";
+const ocultarBarra = new WeakMap();
+function mostrarBarra(n) {
+  n.classList.add("desplazando");
+  clearTimeout(ocultarBarra.get(n));
+  ocultarBarra.set(n, setTimeout(() => n.classList.remove("desplazando"), 900));
+}
+document.addEventListener("scroll", (ev) => {
+  if (ev.target instanceof Element && ev.target.matches(DESPLAZABLES)) mostrarBarra(ev.target);
+}, true);
+document.addEventListener("mousemove", (ev) => {
+  const n = ev.target.closest?.(DESPLAZABLES);
+  if (!n || n.scrollHeight <= n.clientHeight) return;
+  if (ev.clientX >= n.getBoundingClientRect().right - 16) mostrarBarra(n);
+}, { passive: true });
+
+/* ---------------- Modo claro / oscuro ----------------
+   Oscuro por defecto (tema.js lo aplica antes de pintar). Al cambiar, el modo nuevo se abre en un
+   círculo desde el botón; la página anterior se queda quieta y solo se apaga un poco cuando llega
+   la noche. El sol y la luna se cambian al terminar. */
+
+const temaActual = () => (document.documentElement.dataset.tema === "oscuro" ? "oscuro" : "claro");
+
+function textoBotonTema() {
+  const b = $("#btn-tema");
+  const texto = t(temaActual() === "oscuro" ? "tema.aClaro" : "tema.aOscuro");
+  b.title = texto;
+  b.setAttribute("aria-label", texto);
+}
+
+function ponerTema(tema) {
+  document.documentElement.dataset.tema = tema;
+  try { localStorage.setItem("pe.tema", tema); } catch { /* sin almacenamiento */ }
+  textoBotonTema();
+}
+const iconoTema = () => { $("#btn-tema").dataset.icono = temaActual() === "oscuro" ? "sol" : "luna"; };
+iconoTema();
+textoBotonTema();
+
+let temaEnCurso = false;
+$("#btn-tema").addEventListener("click", () => {
+  // Un clic durante el cambio se ignora: si no, el anterior se corta a medias.
+  if (temaEnCurso) return;
+  const nuevo = temaActual() === "oscuro" ? "claro" : "oscuro";
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !document.startViewTransition) {
+    ponerTema(nuevo);
+    iconoTema();
+    return;
+  }
+  const r = $("#btn-tema").getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  // El círculo termina un 10 % más allá de la esquina más lejana, para cubrirla antes del final.
+  const radio = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * 1.1;
+  temaEnCurso = true;
+  const transicion = document.startViewTransition(() => ponerTema(nuevo));
+  transicion.ready.then(() => {
+    const opciones = { duration: 460, easing: "cubic-bezier(.6, 0, .3, 1)" };
+    document.documentElement.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radio}px at ${x}px ${y}px)`] },
+      { ...opciones, pseudoElement: "::view-transition-new(root)" });
+    if (nuevo === "oscuro") {
+      document.documentElement.animate({ filter: ["brightness(1)", "brightness(.72)"] }, { ...opciones, pseudoElement: "::view-transition-old(root)" });
+    }
+  }).catch(() => {});
+  transicion.finished.then(iconoTema, iconoTema).finally(() => { temaEnCurso = false; });
+});
+
 async function iniciar() {
   window.aplicarIdioma("es");
+  textoBotonTema();
+  actualizarSelectores();
   instalarEventos();
   enlazarPortada();
   cargarFuentes().catch(() => {});
